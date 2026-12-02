@@ -325,6 +325,37 @@ fun SettingsScreen(resumeTick: Int, onClose: () -> Unit) {
                     }
                 }
 
+                if (show("control center toggles wifi bluetooth mobile data airplane accessibility")) Section("Control Center switches") {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+                        Text(
+                            text = if (QuickToggles.isEnabled()) "One-tap switches: on" else "One-tap switches: off",
+                            color = if (QuickToggles.isEnabled()) Green else Color(0xFFFF9F0A),
+                            fontSize = 15.sp,
+                            fontWeight = FontWeight.SemiBold,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = "Android does not let apps flip Wi-Fi, Bluetooth, mobile data or airplane mode. " +
+                                "Turn on Hexyn Launcher toggles in Accessibility and the Control Center buttons " +
+                                "will tap the phone's own switches for you. If the switch is greyed out: " +
+                                "Settings > Apps > Hexyn Launcher > three dots > Allow restricted settings.",
+                            color = Color.White.copy(alpha = 0.6f),
+                            fontSize = 13.sp,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = "Open accessibility settings",
+                            color = Blue,
+                            fontSize = 16.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(10.dp))
+                                .clickable { startSafely(context, Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
+                                .padding(vertical = 6.dp),
+                        )
+                    }
+                }
+
                 if (show("backup restore copy export import")) Section("Backup") {
                     Text(
                         text = "Copy settings backup",
@@ -378,7 +409,7 @@ fun SettingsScreen(resumeTick: Int, onClose: () -> Unit) {
                 }
 
                 Text(
-                    text = "Hexyn Launcher 1.0",
+                    text = "Hexyn Launcher 1.1",
                     color = Color.White.copy(alpha = 0.4f),
                     fontSize = 12.sp,
                     modifier = Modifier.fillMaxWidth().padding(top = 4.dp),

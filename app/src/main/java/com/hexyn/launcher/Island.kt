@@ -241,8 +241,9 @@ fun DynamicIsland(battery: BatteryInfo, media: MediaState?, activity: ActivitySt
         if (!S.islandBluetooth) return@DisposableEffect onDispose { }
         val receiver = object : BroadcastReceiver() {
             override fun onReceive(c: Context?, i: Intent?) {
-                if (i?.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
-                val device = IntentCompat.getParcelableExtra(i, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
+                val intent = i ?: return
+                if (intent.action != BluetoothDevice.ACTION_ACL_CONNECTED) return
+                val device = IntentCompat.getParcelableExtra(intent, BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java)
                 val name = try {
                     device?.name
                 } catch (e: SecurityException) {
@@ -353,14 +354,8 @@ fun DynamicIsland(battery: BatteryInfo, media: MediaState?, activity: ActivitySt
                         val b = banner
                         if (b != null) {
                             val pi = b.intent
-                            if (pi == null) {
+                            if (pi == null || !sendPending(context, pi)) {
                                 openPackage(context, b.packageName)
-                            } else {
-                                try {
-                                    pi.send()
-                                } catch (e: Exception) {
-                                    openPackage(context, b.packageName)
-                                }
                             }
                         }
                         banner = null

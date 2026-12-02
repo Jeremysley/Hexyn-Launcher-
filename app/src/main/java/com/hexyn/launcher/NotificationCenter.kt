@@ -61,15 +61,9 @@ fun NotificationCenter(resumeTick: Int, onClose: () -> Unit) {
 
     val openItem: (NotifItem) -> Unit = { n ->
         val pi = n.intent
-        if (pi == null) {
+        // Open the notification's own screen; if that is not possible, just open the app.
+        if (pi == null || !sendPending(context, pi)) {
             openPackage(context, n.packageName)
-        } else {
-            try {
-                pi.send()
-            } catch (e: Exception) {
-                // The notification's own action is gone: just open the app.
-                openPackage(context, n.packageName)
-            }
         }
         onClose()
     }

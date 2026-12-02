@@ -1,3 +1,8 @@
+## New in 1.1
+- Control Center: Wi-Fi, Bluetooth, mobile data and airplane buttons now switch in one tap (needs the Hexyn accessibility service, turned on once). Buttons light up when on.
+- Calculator, camera, timer and alarm tiles fall back to the installed app if the normal action fails.
+- Notifications open their app reliably (falls back to opening the app).
+
 ## New in 1.0
 - Wallpapers: 14 built-in wallpapers plus "Choose from my photos".
 - Glass theme: Dark, Light or Auto (follows the phone's dark mode).

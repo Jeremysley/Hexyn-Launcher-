@@ -1,6 +1,8 @@
 package com.hexyn.launcher
 
 import android.app.ActivityOptions
+import android.app.PendingIntent
+import android.os.Build
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
@@ -113,6 +115,63 @@ fun openPackage(context: Context, packageName: String) {
     val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return
     startSafely(context, intent)
 }
+
+/** Starts an intent and tells you whether it worked. */
+fun tryStart(context: Context, intent: Intent): Boolean =
+    try {
+        context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        true
+    } catch (e: Exception) {
+        false
+    }
+
+/** Finds an installed app whose package or name contains one of the hints (e.g. "calc"). */
+fun findAppByHint(context: Context, hints: List<String>): String? {
+    val pm = context.packageManager
+    val main = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER)
+    val list = try {
+        pm.queryIntentActivities(main, 0)
+    } catch (e: Exception) {
+        return null
+    }
+    for (hint in hints) {
+        val h = hint.lowercase()
+        val hit = list.firstOrNull {
+            it.activityInfo.packageName.lowercase().contains(h) ||
+                it.loadLabel(pm).toString().lowercase().contains(h)
+        }
+        if (hit != null) return hit.activityInfo.packageName
+    }
+    return null
+}
+
+/** Tries the normal action first; if no app answers it, opens an app matching the hints. */
+fun openWithFallback(context: Context, intent: Intent, hints: List<String>) {
+    if (tryStart(context, intent)) return
+    val pkg = findAppByHint(context, hints)
+    if (pkg != null) openPackage(context, pkg)
+}
+
+/** Sends a notification's tap action. Returns false if it cannot open an app screen. */
+fun sendPending(context: Context, pi: PendingIntent): Boolean =
+    try {
+        if (Build.VERSION.SDK_INT >= 31 && !pi.isActivity) {
+            false
+        } else {
+            if (Build.VERSION.SDK_INT >= 34) {
+                val options = ActivityOptions.makeBasic()
+                options.setPendingIntentBackgroundActivityStartMode(
+                    ActivityOptions.MODE_BACKGROUND_ACTIVITY_START_ALLOWED,
+                )
+                pi.send(context, 0, null, null, null, null, options.toBundle())
+            } else {
+                pi.send()
+            }
+            true
+        }
+    } catch (e: Exception) {
+        false
+    }
 
 fun startSafely(context: Context, intent: Intent) {
     try {

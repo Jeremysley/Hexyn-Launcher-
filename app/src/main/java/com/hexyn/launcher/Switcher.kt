@@ -103,6 +103,7 @@ private fun closeApp(context: Context, packageName: String) {
  * swipe a card up to close it. (Android does not let a launcher take live screenshots
  * of other apps, so each card shows the app icon.)
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun SwitcherOverlay(apps: List<AppItem>, resumeTick: Int, onClose: () -> Unit) {
     val context = LocalContext.current
